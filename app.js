@@ -7,9 +7,9 @@ const restaurants = [
     kind: "Caldos e sopas",
     time: "30 a 40 min",
     items: [
-      { id: "abobora", name: "Caldo de abóbora", desc: "Abóbora e gengibre", price: 28 },
-      { id: "lentilha", name: "Sopa de lentilha", desc: "Lentilha e legumes", price: 26 },
-      { id: "verde", name: "Caldo verde", desc: "Couve e batata", price: 24 }
+      { id: "abobora", alt: "Tigela de creme de abóbora com gengibre, vista de cima", name: "Caldo de abóbora", desc: "Abóbora e gengibre", price: 28 },
+      { id: "lentilha", alt: "Tigela de sopa de lentilha com legumes", name: "Sopa de lentilha", desc: "Lentilha e legumes", price: 26 },
+      { id: "verde", alt: "Tigela de caldo verde com couve e batata", name: "Caldo verde", desc: "Couve e batata", price: 24 }
     ]
   },
   {
@@ -18,9 +18,9 @@ const restaurants = [
     kind: "Massas",
     time: "40 a 50 min",
     items: [
-      { id: "sugo", name: "Espaguete ao sugo", desc: "Tomate e manjericão", price: 32 },
-      { id: "lasanha", name: "Lasanha", desc: "Carne e molho branco", price: 36 },
-      { id: "nhoque", name: "Nhoque", desc: "Batata e molho", price: 30 }
+      { id: "sugo", alt: "Prato de espaguete ao molho de tomate com folhas de manjericão", name: "Espaguete ao sugo", desc: "Tomate e manjericão", price: 32 },
+      { id: "lasanha", alt: "Porção de lasanha com carne e molho branco gratinado", name: "Lasanha", desc: "Carne e molho branco", price: 36 },
+      { id: "nhoque", alt: "Prato de nhoque de batata com molho", name: "Nhoque", desc: "Batata e molho", price: 30 }
     ]
   },
   {
@@ -29,9 +29,9 @@ const restaurants = [
     kind: "Saladas",
     time: "25 a 35 min",
     items: [
-      { id: "salada", name: "Salada verde", desc: "Folhas e limão", price: 22 },
-      { id: "grao", name: "Bowl de grão", desc: "Grão-de-bico e legumes", price: 26 },
-      { id: "quinoa", name: "Salada de quinoa", desc: "Quinoa e tomate", price: 28 }
+      { id: "salada", alt: "Salada de folhas verdes com fatias de limão", name: "Salada verde", desc: "Folhas e limão", price: 22 },
+      { id: "grao", alt: "Bowl de grão-de-bico com legumes", name: "Bowl de grão", desc: "Grão-de-bico e legumes", price: 26 },
+      { id: "quinoa", alt: "Salada de quinoa com tomate", name: "Salada de quinoa", desc: "Quinoa e tomate", price: 28 }
     ]
   }
 ];
@@ -48,8 +48,19 @@ const state = {
   address: "Rua das Acácias, 120",
   payment: payments[0],
   editing: null,
-  code: ""
+  code: "",
+  error: "",
+  scale: Number(localStorage.getItem("prato-fonte")) || 1,
+  contrast: localStorage.getItem("prato-contraste") === "1"
 };
+
+const SCALES = [0.875, 1, 1.125, 1.25, 1.5];
+
+function applyPrefs() {
+  document.documentElement.style.setProperty("--scale", state.scale);
+  document.documentElement.classList.toggle("contrast", state.contrast);
+}
+applyPrefs();
 
 const app = document.querySelector("#app");
 let previousStep = state.step;
@@ -88,6 +99,33 @@ function stepIndex() {
   return 1;
 }
 
+function tools() {
+  return `
+    <div class="tools" role="group" aria-label="Recursos de acessibilidade">
+      <p class="tools-label">Acessibilidade:</p>
+      <button type="button" class="tool" data-action="font-down" aria-label="Diminuir tamanho da fonte"${state.scale <= SCALES[0] ? " disabled" : ""}>A−</button>
+      <button type="button" class="tool" data-action="font-up" aria-label="Aumentar tamanho da fonte"${state.scale >= SCALES[SCALES.length - 1] ? " disabled" : ""}>A+</button>
+      <button type="button" class="tool" data-action="contrast" aria-pressed="${state.contrast}">Alto contraste</button>
+    </div>`;
+}
+
+function footer() {
+  return `
+    <footer class="foot" id="rodape-info" tabindex="-1">
+      <p><strong>Prato</strong> · Protótipo acadêmico de acessibilidade para pessoas idosas e autistas.</p>
+      <p>Imagens dos pratos: geradas por inteligência artificial para este projeto.</p>
+      <p>Libras: tradução automática pelo <a href="https://vlibras.gov.br" target="_blank" rel="noopener">VLibras<span class="sr-only"> (abre em nova aba)</span></a>, botão azul no canto da tela.</p>
+    </footer>`;
+}
+
+function dishPhoto(item) {
+  return `
+    <figure class="photo">
+      <img src="img/${item.id}.jpg" alt="${escapeHtml(item.alt)}" width="400" height="300" loading="lazy">
+      <figcaption>Imagem gerada por IA</figcaption>
+    </figure>`;
+}
+
 function shell(body) {
   const current = stepIndex();
   const steps = stepNames.map((name, index) => {
@@ -98,6 +136,7 @@ function shell(body) {
   }).join("");
 
   return `
+    <div class="utility">${tools()}</div>
     <header class="bar">
       <div class="bar-top">
         <div class="brand-wrap">
@@ -106,9 +145,13 @@ function shell(body) {
         </div>
         <ol class="steps" aria-label="Etapas do pedido">${steps}</ol>
         <p class="now">Passo ${current} de 4 · ${escapeHtml(stepNames[current - 1])}</p>
-        <p class="total"><span>Total</span><strong>${money(total())}</strong></p>
+        <p class="total" role="status" aria-live="polite"><span>Total</span><strong>${money(total())}</strong></p>
       </div>
       <div class="bar-sub">
+        <nav class="mainnav" aria-label="Principal">
+          <a href="#conteudo">Conteúdo</a>
+          <a href="#rodape-info" data-nav="foot">Sobre as imagens</a>
+        </nav>
         <p class="chip">Entregar em <strong>${escapeHtml(state.address)}</strong></p>
         <button type="button" class="switch" role="switch" aria-checked="${state.calm}" data-action="calm">
           <span>
@@ -119,7 +162,8 @@ function shell(body) {
         </button>
       </div>
     </header>
-    <main class="page" id="conteudo">${body}</main>`;
+    <main class="page" id="conteudo">${body}</main>
+    ${footer()}`;
 }
 
 function home() {
@@ -155,7 +199,7 @@ function menu() {
   const place = restaurant();
   const cards = place.items.map((item) => `
     <article class="dish">
-      <span class="mono" aria-hidden="true">${escapeHtml(item.name[0])}</span>
+      ${dishPhoto(item)}
       <h2>${escapeHtml(item.name)}</h2>
       <p class="desc">${escapeHtml(item.desc)}</p>
       <p class="price">${money(item.price)}</p>
@@ -165,7 +209,7 @@ function menu() {
     </article>`).join("");
 
   return shell(`
-    <button type="button" class="btn ghost" data-action="home">Trocar restaurante</button>
+    <button type="button" class="btn ghost back" data-action="home">← Voltar para restaurantes</button>
     <h1 tabindex="-1">Escolha o pedido</h1>
     <p class="help">${escapeHtml(place.name)} · ${escapeHtml(place.kind)} · ${escapeHtml(place.time)} · um item por vez</p>
     <div class="grid">${cards}</div>
@@ -175,7 +219,7 @@ function menu() {
 function review() {
   const item = dish();
   const addressField = state.editing === "address"
-    ? `<input id="endereco" type="text" value="${escapeHtml(state.address)}" aria-label="Endereço de entrega">`
+    ? `<input id="endereco" type="text" value="${escapeHtml(state.address)}" aria-label="Endereço de entrega" placeholder="Rua, número" autocomplete="street-address"${state.error ? ' aria-invalid="true" aria-describedby="erro-endereco"' : ""}>${state.error ? `<p class="field-error" id="erro-endereco" role="alert">${escapeHtml(state.error)}</p>` : ""}`
     : `<strong>${escapeHtml(state.address)}</strong>`;
   const paymentField = state.editing === "payment"
     ? `<div class="choices">${payments.map((option) => `
@@ -184,7 +228,9 @@ function review() {
     : `<strong>${escapeHtml(state.payment)}</strong>`;
 
   return shell(`
+    <button type="button" class="btn ghost back" data-action="menu">← Voltar para o cardápio</button>
     <h1 tabindex="-1">Confira antes de pagar</h1>
+    <div class="grid" style="grid-template-columns:minmax(200px,320px)">${dishPhoto(item)}</div>
     <div class="split">
       <div class="summary card">
         <div class="line"><div><small>Pedido</small><strong>${escapeHtml(item.name)}</strong></div>
@@ -246,8 +292,9 @@ function render(options = {}) {
     field.setSelectionRange(field.value.length, field.value.length);
     return;
   }
-  if (options.focus === "calm") {
-    app.querySelector("[data-action=calm]")?.focus();
+  if (options.focus) {
+    const target = app.querySelector(`[data-action=${options.focus}]`);
+    (target && !target.disabled ? target : app.querySelector("[data-action=contrast]"))?.focus();
     return;
   }
   if (stepChanged) app.querySelector("h1")?.focus();
@@ -275,11 +322,37 @@ app.addEventListener("click", (event) => {
   const action = event.target.closest("[data-action]");
   if (!action) return;
   const typed = app.querySelector("#endereco");
-  if (typed) state.address = typed.value.trim() || state.address;
+  if (typed) {
+    const value = typed.value.trim();
+    if (value.length < 5) {
+      state.address = typed.value;
+      state.error = "Informe o endereço completo, por exemplo: Rua das Acácias, 120.";
+      render();
+      return;
+    }
+    state.address = value;
+    state.error = "";
+  }
   const chosen = app.querySelector("input[name=pagamento]:checked");
   if (chosen) state.payment = chosen.value;
   const name = action.dataset.action;
 
+  if (name === "font-up" || name === "font-down") {
+    const i = SCALES.indexOf(state.scale);
+    const at = i < 0 ? 1 : i;
+    state.scale = SCALES[Math.max(0, Math.min(SCALES.length - 1, at + (name === "font-up" ? 1 : -1)))];
+    localStorage.setItem("prato-fonte", state.scale);
+    applyPrefs();
+    render({ focus: name });
+    return;
+  }
+  if (name === "contrast") {
+    state.contrast = !state.contrast;
+    localStorage.setItem("prato-contraste", state.contrast ? "1" : "0");
+    applyPrefs();
+    render({ focus: name });
+    return;
+  }
   if (name === "calm") {
     state.calm = !state.calm;
     localStorage.setItem("prato-calmo", state.calm ? "1" : "0");
@@ -324,5 +397,35 @@ app.addEventListener("input", (event) => {
     if (charge) charge.textContent = `Finalizar pedido cobra ${money(total())} em ${state.payment}.`;
   }
 });
+
+app.addEventListener("keydown", (event) => {
+  const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
+  if (!keys.includes(event.key)) return;
+  const t = event.target;
+  if (t.tagName !== "BUTTON" && t.tagName !== "A") return;
+  const group = t.closest(".tools, .grid, .mainnav");
+  if (!group) return;
+  const items = [...group.querySelectorAll("button:not([disabled]), a[href]")];
+  const i = items.indexOf(t);
+  if (i < 0) return;
+  const next = (event.key === "ArrowRight" || event.key === "ArrowDown") ? 1 : -1;
+  event.preventDefault();
+  items[(i + next + items.length) % items.length].focus();
+});
+
+// Estado inicial por endereço (usado nos testes com capturas de tela):
+// ?tela=menu|review|done&contraste=1&fonte=1.5
+(function fromQuery() {
+  const q = new URLSearchParams(location.search);
+  if (["menu", "review", "done"].includes(q.get("tela"))) {
+    state.step = q.get("tela");
+    state.restaurantId = "caldo";
+    if (state.step !== "menu") state.itemId = "abobora";
+    if (state.step === "done") state.code = "4821";
+  }
+  if (q.get("contraste")) { state.contrast = q.get("contraste") === "1"; applyPrefs(); }
+  if (q.get("fonte")) { state.scale = Number(q.get("fonte")) || 1; applyPrefs(); }
+  previousStep = state.step;
+})();
 
 render();
