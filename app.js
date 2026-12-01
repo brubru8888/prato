@@ -7,9 +7,9 @@ const restaurants = [
     kind: "Caldos e sopas",
     time: "30 a 40 min",
     items: [
-      { id: "abobora", alt: "Tigela de creme de abóbora com gengibre, vista de cima", name: "Caldo de abóbora", desc: "Abóbora e gengibre", price: 28 },
-      { id: "lentilha", alt: "Tigela de sopa de lentilha com legumes", name: "Sopa de lentilha", desc: "Lentilha e legumes", price: 26 },
-      { id: "verde", alt: "Tigela de caldo verde com couve e batata", name: "Caldo verde", desc: "Couve e batata", price: 24 }
+      { id: "abobora", alt: "Tigela de creme de abóbora com gengibre, vista de cima", name: "Caldo de abóbora", desc: "Creme de abóbora batido de textura lisa e homogênea, sem pedaços. Finalizado com fio de creme branco, sementes de abóbora inteiras e folhas de tomilho fresco por cima.", price: 28 },
+      { id: "lentilha", alt: "Tigela de sopa de lentilha com legumes", name: "Sopa de lentilha", desc: "Sopa de caldo leve, não batido, com grãos inteiros de lentilha cozida e cubos pequenos de cenoura, salsão e tomate. Finalizada com salsinha.", price: 26 },
+      { id: "verde", alt: "Tigela de caldo verde com couve e batata", name: "Caldo verde", desc: "Caldo cremoso de batata com folhas de couve picadas misturadas. Finalizado com rodelas de linguiça calabresa grelhada no centro e um fio de azeite.", price: 24 }
     ]
   },
   {
@@ -18,9 +18,9 @@ const restaurants = [
     kind: "Massas",
     time: "40 a 50 min",
     items: [
-      { id: "sugo", alt: "Prato de espaguete ao molho de tomate com folhas de manjericão", name: "Espaguete ao sugo", desc: "Tomate e manjericão", price: 32 },
-      { id: "lasanha", alt: "Porção de lasanha com carne e molho branco gratinado", name: "Lasanha", desc: "Carne e molho branco", price: 36 },
-      { id: "nhoque", alt: "Prato de nhoque de batata com molho", name: "Nhoque", desc: "Batata e molho", price: 30 }
+      { id: "sugo", alt: "Prato de espaguete ao molho de tomate com folhas de manjericão", name: "Espaguete ao sugo", desc: "Massa de espaguete já misturada ao molho de tomate com pedaços. Finalizado com queijo ralado fino e folhas inteiras de manjericão fresco por cima.", price: 32 },
+      { id: "lasanha", alt: "Porção de lasanha com carne e molho branco gratinado", name: "Lasanha", desc: "Camadas de massa, molho bolonhesa e queijo, assada até gratinar. Interior macio com cobertura de queijo derretido e bordas firmes, finalizada com folhas inteiras de manjericão.", price: 36 },
+      { id: "nhoque", alt: "Prato de nhoque de batata com molho", name: "Nhoque", desc: "Nhoque de batata de textura macia, envolvido em molho de tomate com pedaços. Finalizado com queijo ralado fino e folhas inteiras de manjericão fresco por cima.", price: 30 }
     ]
   },
   {
@@ -29,9 +29,9 @@ const restaurants = [
     kind: "Saladas",
     time: "25 a 35 min",
     items: [
-      { id: "salada", alt: "Salada de folhas verdes com fatias de limão", name: "Salada verde", desc: "Folhas e limão", price: 22 },
-      { id: "grao", alt: "Bowl de grão-de-bico com legumes", name: "Bowl de grão", desc: "Grão-de-bico e legumes", price: 26 },
-      { id: "quinoa", alt: "Salada de quinoa com tomate", name: "Salada de quinoa", desc: "Quinoa e tomate", price: 28 }
+      { id: "salada", alt: "Salada de folhas verdes com fatias de limão", name: "Salada verde", desc: "Folhas frescas de alface romana e rúcula com rodelas finas de pepino com casca e gomos de limão siciliano.", price: 22 },
+      { id: "grao", alt: "Bowl de grão-de-bico com legumes", name: "Bowl de grão", desc: "Bowl de grão-de-bico inteiro cozido, cubos de batata-doce assada, folhas de espinafre fresco, tiras de cebola roxa crua, abobrinha e pimentão vermelho grelhados. Finalizado com sementes de abóbora crocantes e molho Caesar por cima. ", price: 26 },
+      { id: "quinoa", alt: "Salada de quinoa com tomate", name: "Salada de quinoa", desc: "Grãos soltos de quinoa cozida misturados com tomate-cereja cortado ao meio, cubos de pepino cru, cebola roxa picada e salsinha fresca.", price: 28 }
     ]
   }
 ];
